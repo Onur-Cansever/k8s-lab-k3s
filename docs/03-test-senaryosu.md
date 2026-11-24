@@ -34,7 +34,35 @@ Kabul kriteri: her durumda %100 HTTP 200; scale-up durumlarında 3 farklı pod I
 (nginx `add_header`, ek modul gerekmez). `curl -sI http://<LB>/ | grep -i x-pod-name`
 istegin hangi pod'a dustugunu gosterir.
 
+## Offline Kanit (24.11.2026, ayni VM'lerde)
+
+`MODE=offline OFD=/root/offline` ile teardown→base→server→agent→test;
+imaj ve binary'nin HEPSI `/root/offline/k3s/` altindan geldi
+(registry'ye baglanti olmadan `ctr images import` + tag):
+
+| Adim | Sonuc |
+|---|---|
+| k3s server (.73) | binary OFD'den, sistem imajlari binary icinden — 10 sn'de Ready |
+| 3 agent (.74-.76) | token ile join (server API ayakta beklenir), 4/4 `Ready` |
+| MetalLB | `metallb-native.yaml` OFD'den (`KOFD/k3s/`), controller + speaker imajlari cache'ten, LB IP **192.168.10.81** |
+| nginx 3 replica | imaj `k3s ctr images import` + `ctr images tag` (digest→`docker.io/library/nginx:1.25`) ile cache'ten |
+| 12 istek LB'den | **5 / 5 / 2** pod'lara dagildi |
+| scale 3→1 | 5/5 `HTTP 200` |
+| scale 1→3 | **1 / 5 / 4** dagilim |
+| Checklist | 4/4 ✓ → **TEST_PASS** |
+
+> **Ders (bu turda yasandi):** `k3s ctr images import` server/agent
+> calismaya basladiktan SONRA yapilir — containerd socket (`/run/k3s/containerd/
+> containerd.sock`) k3s ile birlikte ayakta, once yapilirsa "connection
+> refused" verir. Script'ler sirayi boyle kurar ([4/4]/[3/3] adimlari).
+
 > **Ders (bu turda yasandi):** MetalLB'de once controller manifestini
 > (`metallb-native.yaml`) uygula, `metallb-controller` deploy'unun
 > `availableReplicas=1` oldugunu BEKLE, ancak o zaman `IPAddressPool`/`L2Advertisement`
 > uygula. Aciklandiginda webhook "no endpoints available" hatasi verir ve pool sessizce duser.
+
+## Offline notu
+k3s binary + build-in imajlar `OFD/k3s/` altindan gelir (`k3s-lab-install.sh`
+`MODE=offline` ile). Imaj setinin uretimi: online kurulum sonrasi
+`ctr -n k3s.io images ls -q` → `ctr -n k3s.io images export` (bkz.
+`k8s-labs/offline/README.md`). Test senaryosu online/offline aynidir.

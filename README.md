@@ -27,31 +27,30 @@ içeren, tam geri alınabilir bir test ortamı.
 | Rancher | en yeni stable |
 | OS | Oracle Linux 8.10 (SELinux disabled, firewalld off) |
 
+## Tek giriş noktası
+
+```bash
+cd scripts
+MODE=online  ./k3s-lab-install.sh base   192.168.10.73 192.168.10.74 ...
+MODE=online  ./k3s-lab-install.sh server 192.168.10.73
+MODE=online  ./k3s-lab-install.sh agent  192.168.10.73 192.168.10.74 ...   # 1..N agent
+MODE=online  ./k3s-lab-install.sh test   192.168.10.73                    # MetalLB+nginx+scale+checklist
+MODE=online  ./k3s-lab-install.sh teardown <ip...>
+# OFFLINE (internet yok): MODE=offline OFD=/root/offline ... (OFD: k3s/ + imajlar)
+```
+Her adım echo ile yazılır; 1 server + 1 agent için `agent`'a tek ip verilir.
+
 ## Dokümantasyon
 
 | # | Belge |
 |---|---|
-| 0 | [docs/00-planimiz.md](docs/00-planimiz.md) — Neden k3s, varsayımlar |
-| 1 | [docs/01-kurulum.md](docs/01-kurulum.md) — server + 3 agent |
-| 2 | [docs/02-metallb.md](docs/02-metallb.md) — LoadBalancer |
-| 3 | [docs/03-test-senaryosu.md](docs/03-test-senaryosu.md) — nginx scale 3→1 |
-| 4 | [docs/04-rancher-gui.md](docs/04-rancher-gui.md) |
-| 5 | [docs/05-geri-alma.md](docs/05-geri-alma.md) — **uninstall ile tam sıfır** |
-
-## Hızlı Başlangıç
-
-```bash
-ssh root@192.168.10.73 'cat > /root/k3s-server.sh' < scripts/k3s-server.sh
-ssh root@192.168.10.73 'bash /root/k3s-server.sh'
-for ip in 74 75 76; do
-  ssh root@192.168.10.$ip 'cat > /root/k3s-agent.sh' < scripts/k3s-agent.sh &
-done; wait
-for ip in 74 75 76; do ssh root@192.168.10.$ip 'bash /root/k3s-agent.sh' & done; wait
-kubectl apply -f https://raw.githubusercontent.com/metallb/metallb/v0.16.2/config/manifests/metallb-native.yaml
-kubectl apply -f scripts/metallb.yaml
-kubectl apply -f scripts/nginx-deploy.yaml
-bash scripts/test-nginx.sh
-```
+| 00 | [docs/00-planimiz.md](docs/00-planimiz.md) — Neden k3s, varsayımlar |
+| 01 | [docs/01-gereksinimler.md](docs/01-gereksinimler.md) — donanım/OS/offline varlıkları |
+| 02 | [docs/02-adim-adim-kurulum.md](docs/02-adim-adim-kurulum.md) — script çıktılarının elle karşılığı |
+| 03 | [docs/03-test-senaryosu.md](docs/03-test-senaryosu.md) — nginx scale 3→1, ölçülmüş kanıt |
+| 04 | [docs/04-checklist.md](docs/04-checklist.md) — paket/node/LB/trafik kontrol case'leri |
+| 05 | [docs/05-rancher-gui.md](docs/05-rancher-gui.md) — Rancher GUI |
+| 06 | [docs/06-geri-alma.md](docs/06-geri-alma.md) — **uninstall ile tam sıfır** |
 
 ## Önemli Not (ürün farkı)
 
