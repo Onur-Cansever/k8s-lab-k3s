@@ -1,3 +1,4 @@
+> **Durum (24.11.2026): KURULDU VE TEST EDİLDİ** — 1 server + 3 agent, nginx LB dagilimi kanitlandi (3→1→3 scale, X-Pod-Name). Ayni 4 VM vanilla k8s'den teardown ile devralindi.
 # k8s-lab-k3s — 1 Server + 3 Agent k3s Test Ortamı
 
 Oracle Linux 8.10 VM'leri üzerinde **k3s** ile kurulan; 1 server (control

@@ -58,3 +58,10 @@ curl -sfL https://get.k3s.io | sh -
 ssh root@192.168.10.73 'k3s kubectl get nodes -o wide'
 # Beklenen: 1 controller (role: control-plane) + 3 worker, tümü Ready
 ```
+
+## MetalLB Kurulumundaki Tur (dikkat)
+
+1. `k3s kubectl apply -f metallb-native.yaml` (controller + speaker + CRD'ler)
+2. Bekle: `k3s kubectl -n metallb-system get deploy metallb-controller -o jsonpath='{.status.availableReplicas}'` == `1`
+   (ilk kurulumda image pull'u 1-3 dk surer; webhook ayakta olmadan pool uygulanmaz)
+3. `k3s kubectl apply -f metallb.yaml` (pool + L2)

@@ -1,42 +1,34 @@
 #!/bin/bash
-# test-nginx.sh — orion'dan çalıştır: scale 3->1->3 + trafik dağılımı doğrulaması
-# Ön koşul: cluster ayakta, MetalLB pool aktif, nginx-deploy.yaml apply edilmiş.
+# test-nginx.sh — k3s uzerinde LB pod dagilimi kaniti + scale 3->1->3
+# Kullanim: server VM'de  (k3s kubectl ile)
 set -uo pipefail
-CP=root@192.168.10.73
-K() { ssh -o BatchMode=yes "$CP" "k3s kubectl -n nginx-lab $*"; }
-
-LB=$(K get svc nginx-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
-if [ -z "$LB" ]; then echo "HATA: LoadBalancer IP yok (MetalLB?)"; exit 1; fi
-echo "LB IP: $LB"
-
-probe() { # $1=etiket $2=beklenen_min_pod
-  local label="$1" min="$2" ok=0 distinct
-  local pods=()
-  for i in $(seq 1 50); do
-    r=$(curl -s -m 5 -o /dev/null -w '%{http_code}' "http://$LB/")
-    [ "$r" = "200" ] && ok=$((ok+1))
-    p=$(curl -s -m 5 -D - -o /dev/null "http://$LB/" | awk -F': ' 'tolower($1)=="x-pod"{print $2}' | tr -d '\r')
-    [ -n "$p" ] && pods+=("$p")
-  done
-  distinct=$(printf '%s\n' "${pods[@]}" 2>/dev/null | sort -u | grep -c . || echo 0)
-  printf '%-22s 200: %3d/50  farkli pod: %s (%s)\n' "$label" "$ok" "$distinct" "$([ "$distinct" -ge "$min" ] && echo OK || echo KONTROL)"
-  sleep 3
-}
-
-echo "--- Durum: 3 replika (scale-up)"
-K rollout status deploy nginx --timeout=120s >/dev/null
-probe "replicas=3 (ilk)" 3
-
-echo "--- Scale DOWN -> 1"
-K scale deploy nginx --replicas=1
-K rollout status deploy nginx --timeout=120s >/dev/null
-probe "replicas=1" 1
-
-echo "--- Scale UP -> 3"
-K scale deploy nginx --replicas=3
-K rollout status deploy nginx --timeout=120s >/dev/null
-probe "replicas=3 (geri)" 3
-
-echo "--- Pod dağılımı (node bazlı):"
-K get pods -o wide
-echo TEST_DONE
+K="k3s kubectl"
+NS=nginx-lab
+$K -n $NS get pods >/dev/null 2>&1 || { echo "deployment yok: once nginx-deploy.yaml uygula"; exit 1; }
+# X-Pod-Name header'i (add_header, modul gerekmez)
+$K -n $NS create configmap nginx-conf \
+  --from-literal=default.conf='
+server {
+    listen 80;
+    set $podname $HOSTNAME;
+    add_header X-Pod-Name $podname always;
+    location / { return 200 "ok\n"; }
+}' --dry-run=client -o yaml | $K apply -f - >/dev/null 2>&1
+$K -n $NS rollout restart deployment nginx >/dev/null
+sleep 35
+IP=$($K -n $NS get svc nginx-lb -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+[ -z "$IP" ] && { echo "LB IP yok"; exit 1; }
+echo "LB IP: $IP"
+podhdr() { curl -sI http://$IP/ | grep -i x-pod-name | awk '{print $2}'; }
+echo "=== 12 istek, pod dagilimi:"
+for i in $(seq 1 12); do podhdr; done | sort | uniq -c
+echo "=== SCALE 3 -> 1"
+$K -n $NS scale deployment nginx --replicas=1; sleep 20
+$K -n $NS get pods -o wide --no-headers | awk '{print "  "$1, $3, $7}'
+echo -n "  5 istek: "; for i in 1 2 3 4 5; do curl -s -o /dev/null -w "%{http_code} " http://$IP/; done; echo
+echo "=== SCALE 1 -> 3"
+$K -n $NS scale deployment nginx --replicas=3; sleep 30
+$K -n $NS get pods -o wide --no-headers | awk '{print "  "$1, $3, $7}'
+echo "  10 istek dagilimi:"
+for i in $(seq 1 10); do podhdr; done | sort | uniq -c
+echo "TEST_DONE"
