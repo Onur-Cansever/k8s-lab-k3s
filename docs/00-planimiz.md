@@ -17,9 +17,9 @@ davranış farklarını görmek.
 
 | Konu | Vanilla (kubeadm) | k3s |
 |---|---|---|
-| CNI | Calico (biz kurduk) | Flannel (gömülü) |
+| CNI | Cilium (kube-proxy replacement; biz kurduk) | Flannel (gömülü) |
 | Ingress | ayrı (Rancher/MetalLB tarafı) | traefik (gömülü) |
-| Servis proxy | kube-proxy | k3s proxy |
+| Servis proxy | Cilium kube-proxy replacement (kube-proxy YOK) | k3s proxy |
 | Metrics | ayrı metrics-server | gömülü |
 | Kapalı API'ler | — | ör. `CustomResourceDefinition` subresources, bazı scheduler API'leri |
 | Kurulum süresi | ~10-15 dk | ~2-3 dk |

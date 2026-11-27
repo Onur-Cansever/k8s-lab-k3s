@@ -20,10 +20,10 @@ containerd/CNI/ingress** sundugu icin gereksinimler daha azdir.
 - **cgroup v2** ayni kontrol (`stat -fc %T /sys/fs/cgroup` = cgroup2fs)
 
 ## K8s paketleri GEREKMEZ
-k3s kendi containerd'i, CNI'si (Calico/KinD-D), ingress-nginx'i (traefik
-varsayilan) ve kube-proxy'sini binary icerisinden calistirir. Boylece:
+k3s kendi containerd'i, CNI'si (Flannel varsayilan), ingress-nginx'i (traefik
+varsayilan) ve servis proxy'sini binary icerisinden calistirir. Boylece:
 - OL8'da containerd paketi arama / CRI v1 derdi YOK
-- Calico ayri apply YOK (server build-in CNI kullanir)
+- CNI ayri apply YOK (server build-in Flannel kullanir)
 
 ## Kurulum varligi
 | Varlik | Online | Offline (OFD) |
