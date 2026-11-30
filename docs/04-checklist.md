@@ -7,6 +7,7 @@ Server VM'de çalıştırın (kubectl = `k3s kubectl`).
 [ ] swapon --show | wc -l                          # 0
 [ ] stat -fc %T /sys/fs/cgroup                     # cgroup2fs
 [ ] k3s version | head -1                          # k3s server version v1.37.x
+[ ] bash -lc 'type k >/dev/null && complete -p k'  # k function + tab tamamlama kurulu (docs/07)
 ```
 
 ## B. Cluster

@@ -13,6 +13,10 @@ ssh root@192.168.10.73 'curl -sfL https://get.k3s.io | sh -s- uninstall-k3s'
 
 İsterseniz `--purge` ekleyin (kubelet/cri config'leri dahil tüm kalıntılar).
 
+Kabuk konforu (docs/07) ayrı bir kalıntıdır: teardown script'i
+`/etc/profile.d/k8s-shell.sh` dosyasını da siler; elle kaldırıyorsanız
+`rm -f /etc/profile.d/k8s-shell.sh` yeterlidir (kubeconfig'lere dokunmaz).
+
 ## Doğrulama
 
 ```bash

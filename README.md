@@ -35,6 +35,7 @@ MODE=online  ./k3s-lab-install.sh base   192.168.10.73 192.168.10.74 ...
 MODE=online  ./k3s-lab-install.sh server 192.168.10.73
 MODE=online  ./k3s-lab-install.sh agent  192.168.10.73 192.168.10.74 ...   # 1..N agent
 MODE=online  ./k3s-lab-install.sh test   192.168.10.73                    # MetalLB+nginx+scale+checklist
+MODE=online  ./k3s-lab-install.sh shell  192.168.10.73 ...                # SON ADIM: k alias + tab tamalama
 MODE=online  ./k3s-lab-install.sh teardown <ip...>
 # OFFLINE (internet yok): MODE=offline OFD=/root/offline ... (OFD: k3s/ + imajlar)
 ```
@@ -51,6 +52,7 @@ Her adım echo ile yazılır; 1 server + 1 agent için `agent`'a tek ip verilir.
 | 04 | [docs/04-checklist.md](docs/04-checklist.md) — paket/node/LB/trafik kontrol case'leri |
 | 05 | [docs/05-rancher-gui.md](docs/05-rancher-gui.md) — Rancher GUI |
 | 06 | [docs/06-geri-alma.md](docs/06-geri-alma.md) — **uninstall ile tam sıfır** |
+| 07 | [docs/07-kabuk-konforu.md](docs/07-kabuk-konforu.md) — **son adım:** k alias + tab tamamlama |
 
 ## Önemli Not (ürün farkı)
 

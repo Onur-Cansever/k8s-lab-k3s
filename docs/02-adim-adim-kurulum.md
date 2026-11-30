@@ -9,6 +9,7 @@ MODE=online ./k3s-lab-install.sh base 192.168.10.73 192.168.10.74
 MODE=online ./k3s-lab-install.sh server 192.168.10.73
 MODE=online ./k3s-lab-install.sh agent  192.168.10.73 192.168.10.74   # N agent: N ip
 MODE=online ./k3s-lab-install.sh test   192.168.10.73
+MODE=online ./k3s-lab-install.sh shell  192.168.10.73 192.168.10.74   # SON ADIM: k alias + tab tamalama
 
 # OFFLINE (OFD her VM'de /root/offline; k3s/ + imajlar):
 MODE=offline OFD=/root/offline ./k3s-lab-install.sh server 192.168.10.73
@@ -71,6 +72,23 @@ curl -sfL https://get.k3s.io | K3S_URL=https://192.168.10.73:6443 \
 ## ADIM 4 — test
 Bkz. `03-test-senaryosu.md` (MetalLB + nginx + scale + checklist).
 `test` sub-komutu MetalLB'i de kurar (k3s'te ayri adim gerekmez).
+
+## ADIM 5 — shell (son adım: k alias + tab tamamlama)
+```
+SHELL (k alias + tab tamalama): 192.168.10.73
+kubectl tabani: k3s kubectl          <- kubectl paketi yoktur, k3s'ün gömülüsü kullanilir
+hedef kullanicilar: root
+  root: kubeconfig tamamlandi (kaynak: /etc/rancher/k3s/k3s.yaml)
+yazildi: /etc/profile.d/k8s-shell.sh
+--- dogrulama (root):
+  k fonksiyonu      : OK
+  k tab tamalamasi  : OK
+  kaz fonksiyonu    : OK
+  ornek adaylar     : OK (...)
+SHELL_SETUP_DONE
+SHELL_HEPSI_TAMAM
+```
+Etkinleşme yeni oturumla; ayrıntı + geri alma: `07-kabuk-konforu.md`.
 
 ## Geri alma
 `k3s-lab-install.sh teardown <ip...>` → `k3s-uninstall.sh` (build-in

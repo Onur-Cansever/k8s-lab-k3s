@@ -7,6 +7,7 @@
 #   MODE=online  ./k3s-lab-install.sh server  192.168.10.73
 #   MODE=online  ./k3s-lab-install.sh agent   192.168.10.73 192.168.10.74 ...   (1. arg = server ip)
 #   MODE=online  ./k3s-lab-install.sh test    192.168.10.73
+#   MODE=online  ./k3s-lab-install.sh shell   192.168.10.73 ...   # SON ADIM: k alias + tab tamalama
 #   MODE=online  ./k3s-lab-install.sh teardown 192.168.10.73 ...
 #
 # OFFLINE (OFD dizini her VM'de; internet YOK):
@@ -77,6 +78,18 @@ do_test() {
   [ $? -eq 0 ] || { echo ">> TEST BASARISIZ"; exit 1; }
 }
 
+do_shell() {
+  local fail=0
+  for ip in "$@"; do
+    echo "=================================================="
+    echo "SHELL (k alias + tab tamalama): $ip"
+    rsh "$ip" shell-setup.sh
+    [ $? -eq 0 ] || { echo "  >> $ip: SHELL BASARISIZ"; fail=1; }
+  done
+  [ $fail -eq 0 ] || exit 1
+  echo "SHELL_HEPSI_TAMAM"
+}
+
 do_teardown() {
   for ip in "$@"; do
     echo "TEARDOWN: $ip"
@@ -84,6 +97,7 @@ do_teardown() {
 k3s kubectl delete ns nginx-lab metallb-system --wait=false 2>/dev/null || true
 k3s-uninstall.sh 2>/dev/null || true
 rm -rf /var/lib/rancher/k3s /etc/rancher
+rm -f /etc/profile.d/k8s-shell.sh
 echo TEARDOWN_DONE' || echo "  >> $ip: sorunlu (devam)"
   done
   echo "TEARDOWN_HEPSI_TAMAM"
@@ -94,6 +108,7 @@ case "${1:-help}" in
   server)   shift; [ $# -ge 1 ] || { echo "server: 1 ip"; exit 2; }; do_server "$@" ;;
   agent)    shift; [ $# -ge 2 ] || { echo "agent: <server_ip> <agent_ip...>"; exit 2; }; do_agent "$@" ;;
   test)     shift; [ $# -ge 1 ] || { echo "test: server ip"; exit 2; }; do_test "$@" ;;
+  shell)    shift; [ $# -ge 1 ] || { echo "shell: en az 1 ip"; exit 2; }; do_shell "$@" ;;
   teardown) shift; do_teardown "$@" ;;
   *) sed -n '2,18p' "$0"; exit 2 ;;
 esac
