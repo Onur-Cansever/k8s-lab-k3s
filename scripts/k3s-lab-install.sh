@@ -9,6 +9,7 @@
 #   MODE=online  ./k3s-lab-install.sh test    192.168.10.73
 #   MODE=online  ./k3s-lab-install.sh shell   192.168.10.73 ...   # SON ADIM: k alias + tab tamalama
 #   ./k3s-lab-install.sh kuber   <ip...>      # cluster admin 'kuber' kullanicisi (docs/09)
+#   ./k3s-lab-install.sh argocd  <server_ip>  # ArgoCD helm (NodePort 32080, admin/admin1, exec acik — docs/08)
 #   CLUSTER_NAME=... ./k3s-lab-install.sh summary <server_ip>     # mini kurulum ozeti (docs/10)
 #   MODE=online  ./k3s-lab-install.sh teardown 192.168.10.73 ...
 #
@@ -111,6 +112,18 @@ do_kuber() {
   echo "KUBER_HEPSI_TAMAM"
 }
 
+# ============================= argocd (Helm, GitOps) =============================
+# K3s gomulu helm kullanilir (k3s helm). Sabit varsayilanlar (docs/08): NodePort 32080,
+# exec.enabled + rbac exec politikasi, admin/admin1 (bcrypt). values -> /home/kuber/helm/argocd/.
+do_argocd() {
+  local srv=$1
+  echo "=================================================="
+  echo "ARGOCD (k3s helm argo/argo-cd, NodePort ${ARGOCD_NODEPORT:-32080}): $srv"
+  rsh "$srv" argocd-standalone.sh "ARGO_NODEPORT=${ARGOCD_NODEPORT:-32080}" \
+    "ARGO_HELM=k3s helm" "KUBE_BIN=k3s kubectl" "KUBECONFIG=/etc/rancher/k3s/k3s.yaml"
+  [ $? -eq 0 ] || { echo ">> ARGOCD BASARISIZ"; exit 1; }
+}
+
 # ============================= summary (SON ADIM) =============================
 # Kurulum bitince standart mini ozet (format: docs/10). Sifre icerir — repoya
 # commit'lenmez, driver'da OZET_DIR altina kaydedilir (default ~/k8s-labs/ozetleri).
@@ -147,6 +160,7 @@ case "${1:-help}" in
   test)     shift; [ $# -ge 1 ] || { echo "test: server ip"; exit 2; }; do_test "$@" ;;
   shell)    shift; [ $# -ge 1 ] || { echo "shell: en az 1 ip"; exit 2; }; do_shell "$@" ;;
   kuber)    shift; [ $# -ge 1 ] || { echo "kuber: en az 1 ip"; exit 2; }; do_kuber "$@" ;;
+  argocd)   shift; [ $# -ge 1 ] || { echo "argocd: server ip gerekli"; exit 2; }; do_argocd "$@" ;;
   summary)  shift; [ $# -ge 1 ] || { echo "summary: server ip gerekli (CLUSTER_NAME=... env)"; exit 2; }; do_summary "$@" ;;
   teardown) shift; do_teardown "$@" ;;
   *) sed -n '2,21p' "$0"; exit 2 ;;

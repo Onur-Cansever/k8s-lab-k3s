@@ -36,6 +36,7 @@ Rapor **Markdown formatındadır** — chat/ticket/wiki'ye olduğu gibi yapışt
 | kube-api | `https://<server>:6443` | — | kubectl (`k3s kubectl`) buraya bağlanır |
 | <svc> | `http://<server>:<nodeport>` | NodePort | <ns>/<svc> |
 | **Rancher UI** | `https://<server>:30443/` | NodePort | admin / `<bootstrap-pw>` (healthz=200, self-signed; hosts: <ip> <rancher-host>) |
+| **ArgoCD UI** | `http://<server>:32080/` | NodePort | admin / admin1 (healthz=200; exec acik; values: `~kuber/helm/argocd/values.yaml`) |
 
 ## Kullanıcılar
 
@@ -51,7 +52,7 @@ logundadır. Son satırdaki `OZET_BITI` işareti HTML yorumudur: render'da gör�
 bütünlük kontrolü için kullanır.
 
 ## Kurallar
-1. **Sıra:** `... test → kuber → shell → rancher (varsa) → summary`. Özet en son koşar ki Rancher/parola alanları dolsun; Rancher sonra kurulursa **özet yeniden üretilir**.
+1. **Sıra:** `... test → kuber → shell → rancher (varsa) → argocd (varsa) → summary`. Özet en son koşar ki Rancher/ArgoCD/parola alanları dolsun; Rancher/ArgoCD sonra kurulursa **özet yeniden üretilir**.
 2. **Gizlilik:** Özet gerçek IP + parola içerir → **repoya commit'lenmez** (docs/README'ye de yapıştırılmaz); driver'daki `OZET_DIR` dışarıdan paylaşılır. Repoda yalnız bu **format şablonu** durur.
 3. `summary.sh` kontrol node'da kendi okuduğu gerçek değerleri basar; elle yazılmaz, elle düzeltilmez.
 4. Test logunda `TEST_PASS` yoksa özet `Dikkat:` satırıyla uyarır — özetin kendisi sessiz yalan söylemez.
