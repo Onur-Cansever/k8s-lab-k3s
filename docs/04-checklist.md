@@ -38,4 +38,12 @@ IP=$(k3s kubectl -n nginx-lab get svc nginx-lb -o jsonpath='{.status.loadBalance
 | `k3s kubectl -n nginx-lab delete pod <pod>` | 10 sn içinde yeniden; LB 200 devam |
 | Agent'ta `systemctl stop k3s` | Node NotReady; trafik kalan agent'lara akar |
 
-Başarılı kurulum = A+B+C yeşil.
+## E. Test kalıntısı kontrolü (turnkey teslim)
+TEST_PASS sonrası script `nginx-lab` namespace'ini **otomatik siler** (kanıt logda kalır):
+```bash
+[ ] grep TEMIZLIK_OK /root/.rsh-remote-k3s-test.sh.log  # temizlik tamam
+[ ] k3s kubectl get ns nginx-lab                        # 'not found' BEKLENİR
+```
+`KEEP_TEST=1` ile koştuysanız nginx-lab korunur (teşhis modu); arıza halinde de yerinde kalır.
+
+Başarılı kurulum = A+B+C yeşil + E temiz.

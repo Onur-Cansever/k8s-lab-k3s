@@ -45,7 +45,10 @@ Rapor **Markdown formatındadır** — chat/ticket/wiki'ye olduğu gibi yapışt
 ```
 Not: `kubectl` kökü k3s'te `k3s kubectl`'dur; `kuber` kurulumu kubeconfig'i
 `/etc/rancher/k3s/k3s.yaml`'dan tamamlar ve `k3s kubectl` fallback'i ile doğrular.
-Son satırdaki `OZET_BITI` işareti HTML yorumudur: render'da görünmez, driver bütünlük kontrolü için kullanır.
+Servis tablosu **gerçeği yansıtır**: nginx testi `TEST_PASS → TEMIZLIK_OK` ile bittiyse
+`nginx-lab` artık yoktur (test kalıntısı turnkey teslimde silinir) — dağılım kanıtı test
+logundadır. Son satırdaki `OZET_BITI` işareti HTML yorumudur: render'da görünmez, driver
+bütünlük kontrolü için kullanır.
 
 ## Kurallar
 1. **Sıra:** `... test → kuber → shell → rancher (varsa) → summary`. Özet en son koşar ki Rancher/parola alanları dolsun; Rancher sonra kurulursa **özet yeniden üretilir**.

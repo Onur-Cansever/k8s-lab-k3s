@@ -66,3 +66,12 @@ k3s binary + build-in imajlar `OFD/k3s/` altindan gelir (`k3s-lab-install.sh`
 `MODE=offline` ile). Imaj setinin uretimi: online kurulum sonrasi
 `ctr -n k3s.io images ls -q` → `ctr -n k3s.io images export` (bkz.
 `k8s-labs/offline/README.md`). Test senaryosu online/offline aynidir.
+
+## Temizlik — test kalıntısı bırakma (turnkey teslim)
+**TEST_PASS** sonrası `remote-k3s-test.sh`, `nginx-lab` namespace'ini otomatik siler ve
+`TEMIZLIK_OK` basar (dağılım/scale kanıtı `/root/.rsh-remote-k3s-test.sh.log` içinde kalır;
+`test` sub-komutu bu log'un yolunu özet satırda basar).
+- **Arızada** (`set -e` TEST_PASS'tan önce kopar) → namespace teshis için yerinde kalır.
+- **Teşhis modu**: `KEEP_TEST=1 ./k3s-lab-install.sh test <ip>` → nginx-lab korunur.
+- NodePort senaryosu: `SERVICE_TYPE=NodePort` (+`SKIP_METALLB=1`) → LB/MetalLB adımları
+  atlanır, erişim `http://<server-ip>:30080` (vanilla repo ile ayni davranis).
