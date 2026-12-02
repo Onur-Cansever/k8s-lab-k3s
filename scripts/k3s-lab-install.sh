@@ -8,7 +8,11 @@
 #   MODE=online  ./k3s-lab-install.sh agent   192.168.10.73 192.168.10.74 ...   (1. arg = server ip)
 #   MODE=online  ./k3s-lab-install.sh test    192.168.10.73
 #   MODE=online  ./k3s-lab-install.sh shell   192.168.10.73 ...   # SON ADIM: k alias + tab tamalama
+#   ./k3s-lab-install.sh kuber   <ip...>      # cluster admin 'kuber' kullanicisi (docs/09)
+#   CLUSTER_NAME=... ./k3s-lab-install.sh summary <server_ip>     # mini kurulum ozeti (docs/10)
 #   MODE=online  ./k3s-lab-install.sh teardown 192.168.10.73 ...
+#
+# ENV: KUBER_PW/USER (kuber-setup.sh, default kuber/kuber) — K3S'te k3s kubectl fallback kullanilir
 #
 # OFFLINE (OFD dizini her VM'de; internet YOK):
 #   MODE=offline OFD=/root/offline ./k3s-lab-install.sh server <ip>
@@ -90,6 +94,39 @@ do_shell() {
   echo "SHELL_HEPSI_TAMAM"
 }
 
+# ============================= kuber (admin kullanici) =============================
+do_kuber() {
+  local fail=0
+  for ip in "$@"; do
+    echo "=================================================="
+    echo "KUBER (cluster admin kullanici): $ip"
+    if [ -n "${KUBER_PW:-}" ]; then
+      rsh "$ip" kuber-setup.sh "KUBER_PW=${KUBER_PW}"
+    else
+      rsh "$ip" kuber-setup.sh
+    fi
+    [ $? -eq 0 ] || { echo "  >> $ip: KUBER BASARISIZ"; fail=1; }
+  done
+  [ $fail -eq 0 ] || exit 1
+  echo "KUBER_HEPSI_TAMAM"
+}
+
+# ============================= summary (SON ADIM) =============================
+# Kurulum bitince standart mini ozet (format: docs/10). Sifre icerir — repoya
+# commit'lenmez, driver'da OZET_DIR altina kaydedilir (default ~/k8s-labs/ozetleri).
+do_summary() {
+  local srv=$1
+  local name="${CLUSTER_NAME:-k3s-lab}"
+  local out="${OZET_DIR:-$HOME/k8s-labs/ozetleri}"
+  mkdir -p "$out"
+  local f="$out/${name}-$(date +%Y%m%d-%H%M%S).txt"
+  echo "=================================================="
+  echo "SUMMARY: $srv"
+  rsh "$srv" summary.sh "CLUSTER_NAME=$name" "NOTE=${NOTE:-}" "RANCHER_HOST=${RANCHER_HOST:-rancher.lab}" | tee "$f"
+  grep -q "OZET_BITI" "$f" || { echo ">> OZET EKSIK"; exit 1; }
+  echo "OZET_KAYDEDILDI: $f"
+}
+
 do_teardown() {
   for ip in "$@"; do
     echo "TEARDOWN: $ip"
@@ -109,6 +146,8 @@ case "${1:-help}" in
   agent)    shift; [ $# -ge 2 ] || { echo "agent: <server_ip> <agent_ip...>"; exit 2; }; do_agent "$@" ;;
   test)     shift; [ $# -ge 1 ] || { echo "test: server ip"; exit 2; }; do_test "$@" ;;
   shell)    shift; [ $# -ge 1 ] || { echo "shell: en az 1 ip"; exit 2; }; do_shell "$@" ;;
+  kuber)    shift; [ $# -ge 1 ] || { echo "kuber: en az 1 ip"; exit 2; }; do_kuber "$@" ;;
+  summary)  shift; [ $# -ge 1 ] || { echo "summary: server ip gerekli (CLUSTER_NAME=... env)"; exit 2; }; do_summary "$@" ;;
   teardown) shift; do_teardown "$@" ;;
-  *) sed -n '2,18p' "$0"; exit 2 ;;
+  *) sed -n '2,21p' "$0"; exit 2 ;;
 esac

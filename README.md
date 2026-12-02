@@ -35,7 +35,9 @@ MODE=online  ./k3s-lab-install.sh base   192.168.10.73 192.168.10.74 ...
 MODE=online  ./k3s-lab-install.sh server 192.168.10.73
 MODE=online  ./k3s-lab-install.sh agent  192.168.10.73 192.168.10.74 ...   # 1..N agent
 MODE=online  ./k3s-lab-install.sh test   192.168.10.73                    # MetalLB+nginx+scale+checklist
-MODE=online  ./k3s-lab-install.sh shell  192.168.10.73 ...                # SON ADIM: k alias + tab tamalama
+MODE=online  ./k3s-lab-install.sh kuber  192.168.10.73 ...                # cluster admin 'kuber' (docs/09)
+MODE=online  ./k3s-lab-install.sh shell  192.168.10.73 ...                # k alias + tab tamalama
+CLUSTER_NAME=<ad> ./k3s-lab-install.sh summary 192.168.10.73              # SON ADIM: mini kurulum özeti (docs/10)
 MODE=online  ./k3s-lab-install.sh teardown <ip...>
 # OFFLINE (internet yok): MODE=offline OFD=/root/offline ... (OFD: k3s/ + imajlar)
 ```
@@ -54,6 +56,8 @@ Her adım echo ile yazılır; 1 server + 1 agent için `agent`'a tek ip verilir.
 | 06 | [docs/06-geri-alma.md](docs/06-geri-alma.md) — **uninstall ile tam sıfır** |
 | 07 | [docs/07-kabuk-konforu.md](docs/07-kabuk-konforu.md) — k alias + tab tamamlama |
 | 08 | [docs/08-helm-ve-argocd.md](docs/08-helm-ve-argocd.md) | Helm (gömülü) + ArgoCD — kurulum sonrası |
+| 09 | [docs/09-kuber.md](docs/09-kuber.md) | kuber admin kullanıcısı (k3s kubectl fallback) |
+| 10 | [docs/10-kurulum-ozeti.md](docs/10-kurulum-ozeti.md) | **Standart son adım:** mini kurulum özeti formatı (servis linkleri, admin/parola) |
 
 ## Önemli Not (ürün farkı)
 
