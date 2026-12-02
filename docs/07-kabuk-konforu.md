@@ -1,4 +1,4 @@
-# 07 — Kabuk Konforu (son adım)
+# 07 — Kabuk Konforu (konfor adımı)
 
 `k` = tab tamalamalı kubectl. k3s'te ayrı bir kubectl paketi olmadığından
 script otomatik **`k3s kubectl`** tabanını kullanır — vanilla repodaki

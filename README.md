@@ -52,7 +52,8 @@ Her adım echo ile yazılır; 1 server + 1 agent için `agent`'a tek ip verilir.
 | 04 | [docs/04-checklist.md](docs/04-checklist.md) — paket/node/LB/trafik kontrol case'leri |
 | 05 | [docs/05-rancher-gui.md](docs/05-rancher-gui.md) — Rancher GUI |
 | 06 | [docs/06-geri-alma.md](docs/06-geri-alma.md) — **uninstall ile tam sıfır** |
-| 07 | [docs/07-kabuk-konforu.md](docs/07-kabuk-konforu.md) — **son adım:** k alias + tab tamamlama |
+| 07 | [docs/07-kabuk-konforu.md](docs/07-kabuk-konforu.md) — k alias + tab tamamlama |
+| 08 | [docs/08-helm-ve-argocd.md](docs/08-helm-ve-argocd.md) | Helm (gömülü) + ArgoCD — kurulum sonrası |
 
 ## Önemli Not (ürün farkı)
 
